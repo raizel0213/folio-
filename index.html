@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1a1e">
+  <meta name="description" content="Folio — A keyboard-first document reader for PDF and EPUB">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Folio">
+  <title>Folio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- epub.js -->
+  <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+
+  <!-- idb-keyval (IndexedDB wrapper) -->
+  <script src="https://cdn.jsdelivr.net/npm/idb-keyval@6/dist/umd.js"></script>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── Toolbar ─────────────────────────────────────────────────────────── -->
+  <div id="toolbar">
+
+    <button class="tb-btn" id="sidebar-btn" title="Toggle sidebar (Ctrl+Shift+S)">☰</button>
+
+    <div class="tb-sep"></div>
+
+    <button class="tb-btn" id="prev-btn" title="Previous page (← / K)">‹</button>
+
+    <div id="title-area">
+      <div id="doc-title">Folio</div>
+      <div id="page-info">Open a PDF or EPUB to begin</div>
+    </div>
+
+    <button class="tb-btn" id="next-btn" title="Next page (→ / J)">›</button>
+
+    <div class="tb-sep"></div>
+
+    <button class="tb-btn" id="zoom-out-btn" title="Zoom out (Ctrl+-)">−</button>
+    <span id="zoom-level">100%</span>
+    <button class="tb-btn" id="zoom-in-btn" title="Zoom in (Ctrl+=)">+</button>
+
+    <div class="tb-sep"></div>
+
+    <button class="tb-btn" id="search-btn" title="Search (Ctrl+F)">🔍</button>
+    <button class="tb-btn" id="bm-btn" title="Bookmark (Ctrl+B)">☆</button>
+    <button class="tb-btn" id="theme-btn" title="Change theme">◑</button>
+
+    <button class="tb-btn open-file-btn" title="Open file"
+            onclick="document.getElementById('file-input').click()">📂</button>
+
+    <input type="file" id="file-input" accept=".pdf,.epub" style="display:none">
+  </div>
+
+  <!-- ── Theme menu ──────────────────────────────────────────────────────── -->
+  <div id="theme-menu" class="hidden">
+    <button class="theme-opt active" data-theme="dark">🌑 Dark</button>
+    <button class="theme-opt" data-theme="light">☀️ Light</button>
+    <button class="theme-opt" data-theme="sepia">🌿 Sepia</button>
+  </div>
+
+  <!-- ── Main area ───────────────────────────────────────────────────────── -->
+  <div id="main">
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="hidden">
+      <div id="sidebar-tabs">
+        <button class="stab active" data-tab="toc">Contents</button>
+        <button class="stab" data-tab="bm">Bookmarks</button>
+      </div>
+      <div id="sidebar-content">
+        <div id="toc-panel" class="panel active">
+          <p class="empty-msg">Open a document to see its table of contents.</p>
+        </div>
+        <div id="bm-panel" class="panel">
+          <p class="empty-msg">No bookmarks yet.<br>Press ★ to bookmark the current page.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile sidebar overlay -->
+    <div id="sidebar-overlay"></div>
+
+    <!-- Viewer -->
+    <div id="viewer-wrap">
+
+      <!-- Search bar -->
+      <div id="search-bar" class="hidden">
+        <span style="color:var(--text-muted);font-size:16px">🔍</span>
+        <input id="search-input" type="search" placeholder="Search…" autocomplete="off" spellcheck="false">
+        <span id="search-count"></span>
+        <button class="search-btn" id="search-prev-btn" title="Previous (Shift+F3)">↑</button>
+        <button class="search-btn" id="search-next-btn" title="Next (F3 / Enter)">↓</button>
+        <button class="search-btn" id="search-close-btn" title="Close (Esc)">✕</button>
+      </div>
+
+      <!-- Drop zone / landing page -->
+      <div id="drop-zone">
+        <h2>📖 Folio</h2>
+        <p>A fast, keyboard-first document reader.<br>
+           Works offline · PDF &amp; EPUB · No account needed.</p>
+        <button class="open-btn" id="open-btn">
+          📂 Open a document
+        </button>
+        <p style="font-size:12px;margin-top:8px">
+          Or drag &amp; drop a PDF / EPUB here
+        </p>
+        <p style="font-size:11px;margin-top:16px;max-width:340px;line-height:1.7">
+          <strong>Shortcuts:</strong>
+          <code>→/J</code> next page &nbsp;·&nbsp;
+          <code>←/K</code> prev page &nbsp;·&nbsp;
+          <code>Ctrl+F</code> search &nbsp;·&nbsp;
+          <code>Ctrl+B</code> bookmark &nbsp;·&nbsp;
+          <code>Ctrl++/-</code> zoom
+        </p>
+      </div>
+
+      <!-- PDF viewer -->
+      <div id="pdf-viewer" class="hidden"></div>
+
+      <!-- EPUB viewer -->
+      <div id="epub-viewer" class="hidden"></div>
+
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

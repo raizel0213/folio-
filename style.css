@@ -1,0 +1,486 @@
+/* style.css — Folio PWA styles */
+
+:root {
+  --bg-base:      #1a1a1e;
+  --bg-surface:   #222228;
+  --bg-elevated:  #2a2a32;
+  --text-primary: #e8e8f0;
+  --text-muted:   #9090a8;
+  --accent:       #7b7ff5;
+  --accent-hover: #9b9ff7;
+  --border:       #35353f;
+  --canvas-bg:    #111115;
+  --shadow:       rgba(0,0,0,0.5);
+  --toolbar-h:    56px;
+  --sidebar-w:    280px;
+}
+
+[data-theme="light"] {
+  --bg-base:      #f5f5f7;
+  --bg-surface:   #ffffff;
+  --bg-elevated:  #ebebef;
+  --text-primary: #1a1a2e;
+  --text-muted:   #50506e;
+  --accent:       #4a4ed5;
+  --accent-hover: #2a2eb5;
+  --border:       #d8d8e8;
+  --canvas-bg:    #e8e8f0;
+  --shadow:       rgba(0,0,0,0.15);
+}
+
+[data-theme="sepia"] {
+  --bg-base:      #1c1710;
+  --bg-surface:   #231e15;
+  --bg-elevated:  #2a2418;
+  --text-primary: #e8dfc8;
+  --text-muted:   #a09070;
+  --accent:       #c8902a;
+  --accent-hover: #e0a840;
+  --border:       #3a3020;
+  --canvas-bg:    #140f08;
+  --shadow:       rgba(0,0,0,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--toolbar-h);
+  padding: 0 12px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+#main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+#sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+  z-index: 5;
+}
+
+#sidebar.hidden {
+  transform: translateX(calc(-1 * var(--sidebar-w)));
+}
+
+#viewer-wrap {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background: var(--canvas-bg);
+}
+
+/* ── Toolbar buttons ─────────────────────────────────────────────────────── */
+
+.tb-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 18px;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tb-btn:hover, .tb-btn:focus-visible {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  outline: 2px solid var(--accent);
+}
+
+.tb-btn:active { background: var(--accent); color: #fff; }
+.tb-btn.active { color: var(--accent); }
+
+.tb-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+#title-area {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+#doc-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#page-info {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ── Sidebar tabs ────────────────────────────────────────────────────────── */
+
+#sidebar-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.stab {
+  flex: 1;
+  padding: 10px 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+#sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── TOC ─────────────────────────────────────────────────────────────────── */
+
+.toc-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.4;
+  border-radius: 4px;
+  margin: 1px 8px;
+  transition: background 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toc-item:hover, .toc-item.current {
+  background: var(--bg-elevated);
+}
+
+.toc-item.current { color: var(--accent); font-weight: 600; }
+
+.toc-item .toc-indent { flex-shrink: 0; }
+
+/* ── Bookmarks ───────────────────────────────────────────────────────────── */
+
+.bm-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 13px;
+  border-radius: 4px;
+  margin: 1px 8px;
+  transition: background 0.12s;
+  gap: 10px;
+}
+
+.bm-item:hover { background: var(--bg-elevated); }
+
+.bm-del {
+  margin-left: auto;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.bm-item:hover .bm-del { opacity: 1; }
+
+.empty-msg {
+  padding: 24px 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ── PDF viewer ──────────────────────────────────────────────────────────── */
+
+#pdf-viewer {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  gap: 16px;
+  scroll-behavior: smooth;
+}
+
+.pdf-page-wrap {
+  position: relative;
+  box-shadow: 0 4px 20px var(--shadow);
+  background: #fff;
+  line-height: 0;
+}
+
+.pdf-page-wrap canvas { display: block; }
+
+/* ── EPUB viewer ─────────────────────────────────────────────────────────── */
+
+#epub-viewer {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#epub-viewer iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: var(--bg-base);
+}
+
+/* ── Search bar ──────────────────────────────────────────────────────────── */
+
+#search-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  box-shadow: 0 4px 16px var(--shadow);
+  z-index: 20;
+  min-width: 280px;
+  max-width: 90vw;
+}
+
+#search-bar.hidden { display: none; }
+
+#search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+}
+
+#search-input::placeholder { color: var(--text-muted); }
+
+#search-count {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.search-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.search-btn:hover { color: var(--text-primary); }
+
+/* ── Drop zone ───────────────────────────────────────────────────────────── */
+
+#drop-zone {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 40px;
+}
+
+#drop-zone.drag-over {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 2px dashed var(--accent);
+}
+
+#drop-zone h2 {
+  font-size: 22px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+#drop-zone p { font-size: 14px; line-height: 1.6; }
+
+.open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.open-btn:hover { background: var(--accent-hover); }
+
+/* ── Theme menu ──────────────────────────────────────────────────────────── */
+
+#theme-menu {
+  position: absolute;
+  top: calc(var(--toolbar-h) + 4px);
+  right: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 4px 16px var(--shadow);
+  z-index: 30;
+  min-width: 140px;
+}
+
+#theme-menu.hidden { display: none; }
+
+.theme-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 5px;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.theme-opt:hover { background: var(--bg-base); }
+.theme-opt.active { color: var(--accent); font-weight: 600; }
+
+/* ── Zoom indicator ──────────────────────────────────────────────────────── */
+
+#zoom-level {
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 38px;
+  text-align: center;
+  user-select: none;
+}
+
+/* ── Mobile sidebar overlay ──────────────────────────────────────────────── */
+
+#sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 4;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ── Responsive: mobile ──────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  #sidebar {
+    position: fixed;
+    top: var(--toolbar-h);
+    left: 0;
+    bottom: 0;
+    z-index: 20;
+    transform: translateX(calc(-1 * var(--sidebar-w)));
+  }
+
+  #sidebar.open {
+    transform: translateX(0);
+  }
+
+  #sidebar-overlay.visible {
+    display: block;
+  }
+
+  #search-bar { min-width: 260px; }
+
+  #zoom-level { display: none; }
+}
